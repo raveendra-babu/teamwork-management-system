@@ -1,4 +1,4 @@
-# Nexgile – FactoryIQ Manufacturing Excellence Portal (Backend)
+# FactoryIQ Manufacturing Excellence Portal (Backend)
 
 Django + Django REST Framework backend API for manufacturing excellence across 9 domain apps.
 
