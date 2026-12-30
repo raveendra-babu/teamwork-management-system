@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Nexgile - FactoryIQ API",
+    "description": "Complete Postman collection for the Nexgile FactoryIQ Manufacturing Excellence Portal Django REST backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "0. Health & Docs",
+      "item": [
+        { "name": "Health Check", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/health/" } },
+        { "name": "OpenAPI Schema", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/schema/" } }
+      ]
+    },
+    {
+      "name": "1. Accounts & Auth",
+      "item": [
+        {
+          "name": "Login (Admin) - Saves JWT",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const data = pm.response.json();",
+                "if (data.access) pm.collectionVariables.set('access_token', data.access);",
+                "if (data.refresh) pm.collectionVariables.set('refresh_token', data.refresh);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@nexgile.example\",\n  \"password\": \"FactoryIQ@2026\"\n}" },
+            "url": "{{base_url}}/api/v1/accounts/auth/login/"
+          }
+        },
+        {
+          "name": "Register Customer User",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"newbuyer@aerodyne.example\",\n  \"password\": \"StrongPass@2026\",\n  \"password_confirm\": \"StrongPass@2026\",\n  \"first_name\": \"Maya\",\n  \"last_name\": \"Lin\",\n  \"organization_code\": \"CUST-AERO\"\n}" },
+            "url": "{{base_url}}/api/v1/accounts/auth/register/"
+          }
+        },
+        { "name": "Get Current User (Me)", "request": { "method": "GET", "url": "{{base_url}}/api/v1/accounts/auth/me/" } },
+        { "name": "List Organizations", "request": { "method": "GET", "url": "{{base_url}}/api/v1/accounts/organizations/" } },
+        { "name": "List Users", "request": { "method": "GET", "url": "{{base_url}}/api/v1/accounts/users/" } }
+      ]
+    },
+    {
+      "name": "2. Projects",
+      "item": [
+        { "name": "List Programs", "request": { "method": "GET", "url": "{{base_url}}/api/v1/projects/programs/" } },
+        { "name": "List Projects", "request": { "method": "GET", "url": "{{base_url}}/api/v1/projects/?stage=NPI" } },
+        { "name": "List Milestones", "request": { "method": "GET", "url": "{{base_url}}/api/v1/projects/milestones/" } },
+        { "name": "List Activities", "request": { "method": "GET", "url": "{{base_url}}/api/v1/projects/activities/" } },
+        {
+          "name": "Transition Project Stage",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"stage\": \"PRODUCTION\",\n  \"note\": \"NPI exit gate approved\"\n}" },
+            "url": "{{base_url}}/api/v1/projects/2/transition-stage/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Production",
+      "item": [
+        { "name": "List Facilities", "request": { "method": "GET", "url": "{{base_url}}/api/v1/production/facilities/" } },
+        { "name": "List Production Lines", "request": { "method": "GET", "url": "{{base_url}}/api/v1/production/lines/" } },
+        { "name": "List Work Orders", "request": { "method": "GET", "url": "{{base_url}}/api/v1/production/work-orders/" } },
+        { "name": "List Inspections", "request": { "method": "GET", "url": "{{base_url}}/api/v1/production/inspections/" } }
+      ]
+    },
+    {
+      "name": "4. Quality",
+      "item": [
+        { "name": "List NCRs", "request": { "method": "GET", "url": "{{base_url}}/api/v1/quality/ncrs/" } },
+        { "name": "List CAPAs", "request": { "method": "GET", "url": "{{base_url}}/api/v1/quality/capas/" } },
+        { "name": "List Audits", "request": { "method": "GET", "url": "{{base_url}}/api/v1/quality/audits/" } },
+        { "name": "List Certifications", "request": { "method": "GET", "url": "{{base_url}}/api/v1/quality/certifications/" } },
+        { "name": "List Defects", "request": { "method": "GET", "url": "{{base_url}}/api/v1/quality/defects/" } }
+      ]
+    },
+    {
+      "name": "5. Supply Chain",
+      "item": [
+        { "name": "List Suppliers", "request": { "method": "GET", "url": "{{base_url}}/api/v1/supply-chain/suppliers/" } },
+        { "name": "List Purchase Orders", "request": { "method": "GET", "url": "{{base_url}}/api/v1/supply-chain/purchase-orders/" } },
+        { "name": "List Inventory", "request": { "method": "GET", "url": "{{base_url}}/api/v1/supply-chain/inventory/" } },
+        { "name": "Low Stock Items", "request": { "method": "GET", "url": "{{base_url}}/api/v1/supply-chain/inventory/low-stock/" } },
+        { "name": "List Shipments", "request": { "method": "GET", "url": "{{base_url}}/api/v1/supply-chain/shipments/" } }
+      ]
+    },
+    {
+      "name": "6. After-Sales",
+      "item": [
+        { "name": "List Spare Parts", "request": { "method": "GET", "url": "{{base_url}}/api/v1/after-sales/spare-parts/" } },
+        { "name": "List RMAs", "request": { "method": "GET", "url": "{{base_url}}/api/v1/after-sales/rmas/" } },
+        { "name": "List Repair Cases", "request": { "method": "GET", "url": "{{base_url}}/api/v1/after-sales/repairs/" } },
+        { "name": "List Warranty Claims", "request": { "method": "GET", "url": "{{base_url}}/api/v1/after-sales/warranty-claims/" } },
+        { "name": "List EOL Notices", "request": { "method": "GET", "url": "{{base_url}}/api/v1/after-sales/eol-notices/" } }
+      ]
+    },
+    {
+      "name": "7. Documents",
+      "item": [
+        { "name": "List Documents", "request": { "method": "GET", "url": "{{base_url}}/api/v1/documents/" } },
+        { "name": "List Revisions", "request": { "method": "GET", "url": "{{base_url}}/api/v1/documents/revisions/" } },
+        { "name": "List BOMs", "request": { "method": "GET", "url": "{{base_url}}/api/v1/documents/boms/" } },
+        { "name": "List Engineering Drawings", "request": { "method": "GET", "url": "{{base_url}}/api/v1/documents/drawings/" } }
+      ]
+    },
+    {
+      "name": "8. Analytics",
+      "item": [
+        { "name": "Dashboard Summary", "request": { "method": "GET", "url": "{{base_url}}/api/v1/analytics/dashboard/" } },
+        { "name": "Project Statistics", "request": { "method": "GET", "url": "{{base_url}}/api/v1/analytics/projects/" } },
+        { "name": "Production Statistics", "request": { "method": "GET", "url": "{{base_url}}/api/v1/analytics/production/" } },
+        { "name": "Quality Statistics", "request": { "method": "GET", "url": "{{base_url}}/api/v1/analytics/quality/" } },
+        { "name": "Delivery Performance", "request": { "method": "GET", "url": "{{base_url}}/api/v1/analytics/delivery/" } },
+        { "name": "After-Sales Statistics", "request": { "method": "GET", "url": "{{base_url}}/api/v1/analytics/after-sales/" } }
+      ]
+    },
+    {
+      "name": "9. Notifications",
+      "item": [
+        { "name": "List My Notifications", "request": { "method": "GET", "url": "{{base_url}}/api/v1/notifications/" } },
+        { "name": "Unread Count", "request": { "method": "GET", "url": "{{base_url}}/api/v1/notifications/unread-count/" } },
+        { "name": "Generate System Alerts", "request": { "method": "POST", "url": "{{base_url}}/api/v1/notifications/generate-alerts/" } },
+        { "name": "Mark All Read", "request": { "method": "POST", "url": "{{base_url}}/api/v1/notifications/mark-all-read/" } },
+        { "name": "List Alert Rules", "request": { "method": "GET", "url": "{{base_url}}/api/v1/notifications/alert-rules/" } }
+      ]
+    }
+  ]
+}
